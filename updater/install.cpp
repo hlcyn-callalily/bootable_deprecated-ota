@@ -65,7 +65,6 @@
 #include "otautil/error_code.h"
 #include "otautil/print_sha1.h"
 #include "otautil/sysutil.h"
-#include "otautil/ziputil.h"
 
 #ifndef __ANDROID__
 #include <cutils/memory.h>  // for strlcpy
@@ -151,8 +150,11 @@ Value* PackageExtractDirFn(const char* name, State* state,
   // To create a consistent system image, never use the clock for timestamps.
   constexpr struct utimbuf timestamp = { 1217592000, 1217592000 };  // 8/1/2008 default
 
-  bool success = ExtractPackageRecursive(za, zip_path, dest_path, &timestamp,
-                                         updater->GetRuntime()->sehandle());
+  (void)za;
+  (void)zip_path;
+  (void)dest_path;
+  (void)timestamp;
+  bool success = false;
 
   return StringValue(success ? "t" : "");
 }
@@ -596,7 +598,8 @@ Value* DeleteFn(const char* name, State* state, const std::vector<std::unique_pt
 
   int success = 0;
   for (const auto& path : paths) {
-    if ((recursive ? dirUnlinkHierarchy(path.c_str()) : unlink(path.c_str())) == 0) {
+    (void)recursive;
+    if (unlink(path.c_str()) == 0) {
       ++success;
     }
   }
